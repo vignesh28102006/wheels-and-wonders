@@ -13,7 +13,7 @@
     </header>
     <nav>
         <a href="homepage.html">Home</a>
-        <a href="inventory.html">Inventory</a>
+        <a href="Inventory.html">Inventory</a>
         <a href="services.html">Services</a>
         <a href="whyus.html">Why Us</a>
         <a href="contact.html">Contact Us</a>
@@ -21,6 +21,9 @@
     </nav>
     <div class="content">
         <h3>Our Inventory</h3>
+        <label for="vehicle-search">Search vehicles</label>
+        <input type="search" id="vehicle-search" placeholder="Model or brand">
+        <p id="vehicle-search-status" role="status"></p>
         <div class="container">
             <div class="vehicle-section">
                 <h2>Cars</h2>
@@ -1707,5 +1710,33 @@
     </footer>
 
     <script src="ex1.js"></script>
+    <script>
+        const vehicleSearch = document.getElementById('vehicle-search');
+        const searchStatus = document.getElementById('vehicle-search-status');
+        const sections = document.querySelectorAll('.vehicle-section');
+
+        vehicleSearch.addEventListener('input', () => {
+            const terms = vehicleSearch.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+            let matches = 0;
+            for (const section of sections) {
+                let sectionMatches = 0;
+                for (const card of section.querySelectorAll('.vehicle-card')) {
+                    const description = Array.from(card.querySelectorAll('h3, p'))
+                        .map(element => element.textContent.toLowerCase()).join(' ');
+                    const matchesSearch = terms.every(term => description.includes(term));
+                    card.hidden = !matchesSearch;
+                    if (matchesSearch) sectionMatches++;
+                }
+                section.hidden = sectionMatches === 0;
+                matches += sectionMatches;
+            }
+            searchStatus.textContent = terms.length
+                ? (matches === 0 ? 'No matching vehicles' : matches + (matches === 1 ? ' vehicle' : ' vehicles'))
+                : '';
+        });
+    </script>
+    <style>
+        .vehicle-section[hidden], .vehicle-card[hidden] { display: none; }
+    </style>
 </body>
 </html>
